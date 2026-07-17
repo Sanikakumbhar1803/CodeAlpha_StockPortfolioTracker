@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Portfolio Tracker</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📈 Stock Portfolio Tracker</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Summary Cards -->
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Stocks</h3>
+            <h2>{{ total_stocks }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Investment</h3>
+            <h2>${{ total }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Highest Stock</h3>
+            <h2>{{ highest_stock }}</h2>
+            <p>${{ highest_value }}</p>
+        </div>
+
+    </div>
+
+    <!-- Form -->
+    <form method="POST">
+
+        <input
+            type="text"
+            name="stock"
+            placeholder="Enter Stock Symbol (AAPL)"
+            required
+        >
+
+        <input
+            type="number"
+            name="quantity"
+            placeholder="Quantity"
+            required
+        >
+        <input
+            type="text"
+            id="searchStock"
+            placeholder="🔍 Search Stock..."
+            onkeyup="searchTable()"
+        >
+
+        <button type="submit">➕ Add Stock</button>
+
+    </form>
+
+    <!-- Action Buttons -->
+    <div class="actions">
+
+        <a href="/download">
+            <button type="button">📥 Download CSV</button>
+        </a>
+
+        <a href="/reset"
+            onclick="return confirm('Are you sure you want to reset your portfolio?');">
+            <button type="button">🔄 Reset Portfolio</button>
+        </a>
+
+    </div>
+
+    <!-- Portfolio Table -->
+    <table>
+
+        <tr>
+            <th>Company</th>
+            <th>Stock</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Value</th>
+            <th>Action</th>
+        </tr>
+
+        {% if portfolio %}
+
+    {% for item in portfolio %}
+
+    <tr>
+
+        <td>{{ item.company }}</td>
+        <td>{{ item.stock }}</td>
+        <td>${{ item.price }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>${{ item.value }}</td>
+
+    <td>
+        <a href="/delete/{{ loop.index0 }}"
+            class="delete-btn"
+            onclick="return confirm('Are you sure you want to delete this stock?');">
+            🗑 Delete
+        </a>
+    </td>
+
+    </tr>
+
+    {% endfor %}
+
+{% else %}
+
+<tr>
+
+    <td colspan="6">
+        📭 No stocks added yet.<br>
+        Add your first stock to start building your portfolio.
+    </td>
+
+</tr>
+
+{% endif %}
+
+    </table>
+
+    <hr>
+
+<h2>📊 Portfolio Analysis</h2>
+
+<div class="chart-container">
+    <canvas id="portfolioChart"></canvas>
+</div>
+<footer>
+
+<p>Developed by <strong>Sanika Kumbhar</strong></p>
+
+<p>Python • Flask • HTML • CSS</p>
+
+</footer>
+
+    
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const labels = {{ labels|tojson }};
+const values = {{ values|tojson }};
+
+if(labels.length > 0){
+
+new Chart(document.getElementById("portfolioChart"),{
+
+type:"pie",
+
+data:{
+labels:labels,
+
+datasets:[{
+data:values,
+backgroundColor:[
+"#4F46E5",
+"#10B981",
+"#F59E0B",
+"#EF4444",
+"#8B5CF6",
+"#06B6D4"
+]
+}]
+},
+
+options:{
+responsive:true
+}
+
+});
+
+}
+
+</script>
+</body>
+</html>
